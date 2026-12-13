@@ -124,6 +124,6 @@ Issues and ideas are welcome. Pull requests are not accepted yet.
 
 ## Licence
 
-Copyright (C) 2026 Nutan Prakash. Licensed under the GNU Affero General Public License v3.0 only
+Copyright (C) 2026 Anish@TerraTraverse. Licensed under the GNU Affero General Public License v3.0 only
 ([LICENSE](LICENSE)). If you run a modified version for users over a network, the AGPL requires you to
 offer them its source code.
