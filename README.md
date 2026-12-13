@@ -114,7 +114,7 @@ timeline
     title CNSL engine
     v0.1–0.3 : Language, checker, interpreter : 45 indicators
     v0.4–0.6 : Own functions, tuples, weekly/monthly : Backtests with NSE charges : Optimizer + many stocks
-    v0.7–0.9 : Speed, Web Worker, isolation : Editor support : Final testing (130 tests)
+    v0.7–0.9 : Speed, Web Worker, isolation : Editor support : Final testing + external audit fixes (139 tests)
     Next : Open-core source here : Script editor inside ChartNiti
 ```
 

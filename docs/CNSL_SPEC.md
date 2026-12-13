@@ -1,4 +1,4 @@
-# CNSL v0.5 — ChartNiti Script Language
+# CNSL v0.9 — ChartNiti Script Language
 
 CNSL is a small language for writing chart indicators and trading-signal rules. A script runs once per
 bar (candle), oldest bar first.
@@ -119,17 +119,33 @@ strategy.exit("Risk", stop=strategy.position_avg_price * 0.95, limit=strategy.po
 at the next open, with `slippage_bps` against the trader. A stop fills at the stop when the bar's range
 touches it, or at the open if the price gaps through it; a target likewise, without slippage. If one bar
 touches both, the stop is assumed first. A bar with no range (a circuit) fills nothing. Whole shares only.
-Without `qty`, a long uses `size_pct` of equity (limited by cash); a short uses `size_pct` of equity with no
-margin model.
+Without `qty`, a long uses `size_pct` of equity (limited by cash); a short uses `size_pct` of equity.
+
+**Shorts are simplified.** No margin, borrowing or position-size limit is modelled, and an explicit `qty`
+is not capped. Any backtest with a short adds a warning to `warnings`; such results do not show whether
+the short could be opened or held in live trading.
 
 **Charges.** `"delivery"` and `"intraday"` apply NSE charges (STT, exchange, SEBI, GST, stamp duty, DP on
 delivery sells; brokerage ₹0 for delivery, 0.03% capped at ₹20 for intraday) at the rates ChartNiti checked
 on 12 Dec 2026, to every leg. `"none"` turns them off. Past trades are charged at today's rates.
 
-**Report** (`output.backtest`): settings; summary (net profit, return %, trades, wins, win rate, gross profit
-and loss, profit factor, average trade, largest win and loss, average bars held, total charges, max drawdown
-in ₹ and %, exposure %, buy-and-hold return %); every closed trade with entry, exit, reason, charges and
-P&L; the open trade valued at the last close; and the equity at every close.
+**Report** (`output.backtest`): settings; `summary`; `warnings`; every closed trade (entry, exit, reason,
+charges, `grossPnl` before charges, `pnl` after charges); the open trade valued at the last close; and the
+equity at every close from the first tradable bar.
+
+| Summary field | Meaning |
+| --- | --- |
+| `netProfit`, `returnPct`, `endEquity` | after all charges, open trade valued at the last close |
+| `wins`, `losses`, `winRatePct` | a win is a trade with `pnl` > 0 after charges |
+| `netWinningPnl`, `netLosingPnl` | sums of winning / losing trades' P&L **after** charges |
+| `profitFactor` | `netWinningPnl / netLosingPnl` (after charges) |
+| `grossProfit`, `grossLoss` | sums of positive / negative price-move P&L **before** charges |
+| `totalCharges` | all charges paid |
+| `maxDrawdown`, `maxDrawdownPct` | largest fall of equity from a previous high |
+| `exposurePct` | share of tested bars with a position open |
+| `buyHoldReturnPct` | close-to-close change over the tested bars |
+| `shortTrades` | number of short trades (including an open one) |
+| `firstTradableBar`, `barsTested` | where trading and the report start, and how many bars that covers |
 
 Backtests are calculations on past data. They are not advice and do not predict future results.
 
@@ -344,6 +360,13 @@ A run stops with an error, and gives no output, when it goes past any of these:
 | Plots / levels | 64 / 32 |
 | Signals and alerts together | 50 000 |
 | Indicator length or history offset | 5 000 |
+
+## Bars a run accepts
+
+Bars are oldest first. Every bar needs `open`, `high`, `low`, `close` above 0 with `low ≤ open, close ≤
+high`; `volume` is optional and at least 0. When every bar's `time` is a number, or every bar's `time`
+starts with a `YYYY-MM-DD` date, times must strictly increase. Other time formats are not checked. A bar
+that breaks a rule stops the run with `E_BARS` naming the bar.
 
 ## Errors
 

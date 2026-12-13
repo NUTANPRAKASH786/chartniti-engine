@@ -19,7 +19,7 @@ flowchart LR
     R --> S["BUY / SELL markers<br/>and alerts"]
     R --> T["Backtest report<br/>trades, P&L, drawdown"]
     O --> OS["Best settings<br/>+ out-of-sample check"]
-    M --> MS["Many stocks<br/>today's signals, portfolio"]
+    M --> MS["Many stocks<br/>today's signals, per-stock totals"]
 ```
 
 ## 2. Inside `compile()` and `run()`
@@ -35,7 +35,7 @@ flowchart TD
     AST --> CHK["Checker<br/>names · types · arguments · fixed-per-bar values<br/>function and output rules"]
     CHK -->|errors| ERR["Errors with line, column and a hint<br/>(script is NOT run)"]
     CHK -->|ok| INT["Interpreter<br/>runs once per bar, oldest first"]
-    REG[("Built-in table<br/>45 ta.* · math · input · tf · str · strategy")] --> CHK
+    REG[("Read-only built-in table<br/>52 ta.* · math · input · tf · str · strategy")] --> CHK
     REG --> INT
     INT --> TA["ta.* state per call site"]
     INT --> BRK["Broker (strategy scripts)"]
@@ -48,7 +48,7 @@ flowchart TD
 | Parser | `src/parser.js` | Tokens → syntax tree (Chevrotain, no generated code) |
 | AST | `src/ast.js` | Syntax tree → plain objects with positions |
 | Checker | `src/check.js` | Finds every mistake before anything runs |
-| Built-ins | `src/builtins/registry.js` | The only names a script can use |
+| Built-ins | `src/builtins/registry.js` | The only names a script can use (read-only, deep-frozen) |
 | Interpreter | `src/runtime/interpreter.js` | Walks the tree bar by bar within limits |
 | Indicators | `src/runtime/ta.js` | 45 studies, one state object per call site |
 | Broker | `src/backtest/broker.js` | Fills, exits, positions, report |
@@ -96,7 +96,12 @@ flowchart LR
 ```
 
 Charges on every leg: STT, exchange, SEBI, GST, stamp duty and DP (delivery sells), at the NSE rates
-ChartNiti checked on 12 Dec 2026. A bar with no range (a circuit) fills nothing.
+ChartNiti checked on 12 Dec 2026. A bar with no range (a circuit) fills nothing. Shorts have no margin,
+borrowing or size limit; any backtest with a short carries a warning.
+
+**Out-of-sample check.** The optimizer ranks settings on the first part of the bars. Each top setting is
+then run over all bars with trading allowed only from the split (`tradeFrom`): indicators are warmed up by
+the earlier history, while capital, equity and the report start at the split.
 
 ## 5. Safety layers
 
@@ -147,6 +152,7 @@ Node 22, one core, 20 000 daily bars:
 | EMA crossover strategy with stop and target | ~120 ms |
 | Weekly band with own function, tuples and `tf.*` | ~240 ms |
 | 8 indicators + strategy (final test) | well under the 3 s limit |
-| One indicator with a 5 000-bar window | 30–330 ms |
+| One indicator with a 5 000-bar window | about 50–450 ms |
+| Six 5 000-bar-window indicators together (worst case tried) | about 2 s (limit 3 s) |
 
 The engine is 186 KB minified (54 KB gzip) and loads only on pages that run scripts.
