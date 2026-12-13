@@ -1,0 +1,9 @@
+// RSI with 70/30 levels and an alert when RSI leaves the oversold zone.
+indicator("RSI levels")
+len = input.int(14, "RSI length", min=2)
+src = input.source(close, "Source")
+r = ta.rsi(src, len)
+plot(r, "RSI", color="#7c3aed")
+hline(70, "Overbought")
+hline(30, "Oversold")
+alert(ta.crossover(r, 30), "RSI moved back above 30")

@@ -1,0 +1,21 @@
+// Daily chart with last week's close and a home-made band function returning two lines.
+indicator("Weekly trend band", overlay=true)
+len = input.int(20, "Band length", min=2)
+mult = input.float(2.0, "Width")
+
+band(src, n, k) => {
+  mid = ta.ema(src, n)
+  width = ta.atr(n) * k
+  [mid + width, mid - width]
+}
+
+[upper, lower] = band(close, len, mult)
+lastWeek = tf.close("W", 1)
+[basis, bbUp, bbDn] = ta.bb(close, len, 2)
+
+plot(upper, "Band upper", color="#0f766e")
+plot(lower, "Band lower", color="#0f766e")
+plot(lastWeek, "Last week close", color="#64748b")
+signal.buy(ta.crossover(close, upper), "Above band")
+signal.sell(ta.crossunder(close, lower), "Below band")
+alert(ta.crossover(close, lastWeek), "Close crossed last week's close: " + str.tostring(close, 2))

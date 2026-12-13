@@ -1,0 +1,16 @@
+// Bollinger band width and a count of bars inside a squeeze.
+indicator("Bollinger squeeze")
+len = input.int(20, "Length")
+mult = input.float(2.0, "Std dev", min=0.5, step=0.1)
+upper = ta.bb_upper(close, len, mult)
+lower = ta.bb_lower(close, len, mult)
+basis = ta.sma(close, len)
+width = (upper - lower) / basis * 100
+var squeezeBars = 0
+if width < ta.lowest(width, 120) * 1.1 {
+  squeezeBars := squeezeBars + 1
+} else {
+  squeezeBars := 0
+}
+plot(width, "Band width %")
+plot(squeezeBars, "Bars in squeeze", color="#64748b")

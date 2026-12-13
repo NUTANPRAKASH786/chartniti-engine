@@ -1,0 +1,10 @@
+// EMA crossover: marks where a fast EMA crosses a slow EMA. A calculation, not advice.
+indicator("EMA crossover", overlay=true)
+fastLen = input.int(9, "Fast length", min=1)
+slowLen = input.int(21, "Slow length", min=1)
+fast = ta.ema(close, fastLen)
+slow = ta.ema(close, slowLen)
+plot(fast, "Fast EMA", color="#2563eb")
+plot(slow, "Slow EMA", color="#d97706")
+signal.buy(ta.crossover(fast, slow), "Fast above slow")
+signal.sell(ta.crossunder(fast, slow), "Fast below slow")

@@ -1,0 +1,18 @@
+// EMA crossover strategy with a 5% stop-loss and a 15% target, Indian delivery charges and 0.05% slippage.
+// Backtest results are calculations on past data, not advice or a promise of future results.
+strategy("EMA cross backtest", overlay=true, capital=100000, size_pct=100, charges="delivery", slippage_bps=5)
+fastLen = input.int(10, "Fast EMA", min=1)
+slowLen = input.int(30, "Slow EMA", min=2)
+stopPct = input.float(5, "Stop-loss %", min=0.5)
+targetPct = input.float(15, "Target %", min=1)
+
+fast = ta.ema(close, fastLen)
+slow = ta.ema(close, slowLen)
+
+strategy.entry("Long", "long", ta.crossover(fast, slow))
+strategy.close(ta.crossunder(fast, slow))
+entryPrice = strategy.position_avg_price
+strategy.exit("Risk", stop=entryPrice * (1 - stopPct / 100), limit=entryPrice * (1 + targetPct / 100))
+
+plot(fast, "Fast EMA", color="#2563eb")
+plot(slow, "Slow EMA", color="#d97706")
