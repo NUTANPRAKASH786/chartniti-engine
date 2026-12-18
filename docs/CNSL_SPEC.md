@@ -36,7 +36,7 @@ The first statement must say what the script is, exactly once:
 | Header | Meaning |
 | --- | --- |
 | `indicator(title, overlay=false)` | Draws lines and markers. `overlay=true` draws on the price pane. |
-| `strategy(title, overlay=false, capital=100000, size_pct=100, charges="delivery", slippage_bps=5)` | Same, plus a backtest (see Strategies). |
+| `strategy(title, overlay=false, capital=100000, size_pct=100, charges="delivery", slippage_bps=5, pyramiding=1)` | Same, plus a backtest (see Strategies). |
 
 The title must be written as text directly, for example `indicator("My RSI")`.
 
@@ -105,8 +105,12 @@ strategy.exit("Risk", stop=strategy.position_avg_price * 0.95, limit=strategy.po
 | Order | Effect |
 | --- | --- |
 | `strategy.entry(id, "long" \| "short", when, qty)` | opens a position at the next bar's open; an opposite position is closed first; no adding to an open position |
-| `strategy.close(when)` | closes the position at the next bar's open |
-| `strategy.exit(id, stop, limit, when=true)` | stop-loss and/or target price for the open position; the latest call wins |
+| `strategy.close(when, qty, qty_pct)` | closes the position at the next bar's open: all of it, `qty` shares, or `qty_pct` % (rounded down) |
+| `strategy.exit(id, stop, limit, when=true, trail_pct)` | stop-loss, target and/or trailing stop (`trail_pct` % from the best price since entry) for the open position; the latest call wins |
+
+Header option `pyramiding=N` allows up to `N` entries in one direction (default 1). The exact rules —
+timing, one market order per bar, average price, partial closes, trailing stops — are in
+[ORDER_MODEL.md](ORDER_MODEL.md).
 
 | Value | Meaning |
 | --- | --- |
@@ -124,6 +128,11 @@ Without `qty`, a long uses `size_pct` of equity (limited by cash); a short uses 
 **Shorts are simplified.** No margin, borrowing or position-size limit is modelled, and an explicit `qty`
 is not capped. Any backtest with a short adds a warning to `warnings`; such results do not show whether
 the short could be opened or held in live trading.
+
+**Assumptions.** Every report has `assumptions`: the charge rates used (NSE rates verified on 12 Dec 2026,
+applied to every date) and that bars must already be adjusted for splits and bonuses. See
+[DATA_AND_CHARGES.md](DATA_AND_CHARGES.md). Several stocks sharing one pool of cash (long only; header
+`capital` and `size_pct` are replaced by the portfolio's settings): [PORTFOLIO.md](PORTFOLIO.md).
 
 **Charges.** `"delivery"` and `"intraday"` apply NSE charges (STT, exchange, SEBI, GST, stamp duty, DP on
 delivery sells; brokerage ₹0 for delivery, 0.03% capped at ₹20 for intraday) at the rates ChartNiti checked
@@ -392,6 +401,7 @@ line, the column and the length of the text to underline.
 | `E_FUNC` | a function rule is broken (defined inside a block, calls a later function, has no final value, uses an output, input or `var`, or its value is unused) |
 | `E_UNUSED` | a line that computes a value and does nothing with it |
 | `E_STRATEGY` | a `strategy.*` order or value used in an `indicator` script |
+| `E_UNSUPPORTED` | a short entry in a shared-capital portfolio (`runPortfolio()`) |
 | `E_BARS` | the bars given to a run are missing or not valid prices |
 | `E_INPUT` | an input value outside its kind, minimum or maximum |
 | `E_RUNTIME` | a problem found while running, such as a loop step of 0 or MACD fast ≥ slow |

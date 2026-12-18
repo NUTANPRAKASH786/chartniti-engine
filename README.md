@@ -29,6 +29,8 @@ flowchart LR
 | **Fast** | years of daily candles in milliseconds |
 | **Safe by design** | scripts are never run as JavaScript; strict limits on steps, loops, time and output |
 | **Made for India** | NSE charges in backtests, weekly/monthly values from daily bars |
+| **Real order rules** | next-bar fills, stop-loss, target, trailing stop, partial exits, adding to a position, slippage ([order model](docs/ORDER_MODEL.md)) |
+| **Many stocks** | one script on many stocks, or a shared-capital portfolio from one pool of cash ([portfolio](docs/PORTFOLIO.md)) |
 
 ## A taste
 
@@ -96,14 +98,22 @@ mindmap
       alerts
     Strategies
       entry exit close
+      stop target trailing stop
+      partial exits and adding
       NSE charges and slippage
       backtest report
+      shared-capital portfolio
 ```
 
 ## Documentation
 
 - **[Language reference](docs/CNSL_SPEC.md)** — every keyword, operator, built-in and error code
 - **[Architecture](docs/ARCHITECTURE.md)** — how the engine works, with diagrams
+- **[Order model](docs/ORDER_MODEL.md)** — exactly how backtest orders fill, exit and are charged
+- **[Portfolio](docs/PORTFOLIO.md)** — several stocks from one pool of cash
+- **[Data and charges](docs/DATA_AND_CHARGES.md)** — the assumptions behind every backtest
+- **[Migration notes](docs/MIGRATION.md)** — what changed between versions for script writers
+- **[Language proposals](docs/LANGUAGE_PROPOSALS.md)** — features considered and left out for now
 - **[Examples](examples/)** — 7 ready scripts: EMA cross, RSI levels, Bollinger squeeze, breakout, loops,
   weekly band, EMA-cross strategy
 
@@ -115,6 +125,7 @@ timeline
     v0.1–0.3 : Language, checker, interpreter : 45 indicators
     v0.4–0.6 : Own functions, tuples, weekly/monthly : Backtests with NSE charges : Optimizer + many stocks
     v0.7–0.9 : Speed, Web Worker, isolation : Editor support : Final testing + external audit fixes (139 tests)
+    v0.9.x : Trailing stops, partial exits, adding to positions : Shared-capital portfolio : Clearer reports and warnings (172 tests)
     Next : Open-core source here : Script editor inside ChartNiti
 ```
 

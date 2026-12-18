@@ -13,6 +13,7 @@ flowchart LR
         C["compile()"] --> R["run()"]
         R --> O["optimize()"]
         R --> M["runMany()"]
+        R --> PF["runPortfolio()"]
     end
     B[("Daily bars<br/>open / high / low / close / volume")] --> R
     R --> P["Plots and levels<br/>on the chart"]
@@ -20,6 +21,7 @@ flowchart LR
     R --> T["Backtest report<br/>trades, P&L, drawdown"]
     O --> OS["Best settings<br/>+ out-of-sample check"]
     M --> MS["Many stocks<br/>today's signals, per-stock totals"]
+    PF --> PS["Shared-capital portfolio<br/>one cash pool, reconciled"]
 ```
 
 ## 2. Inside `compile()` and `run()`
@@ -51,9 +53,10 @@ flowchart TD
 | Built-ins | `src/builtins/registry.js` | The only names a script can use (read-only, deep-frozen) |
 | Interpreter | `src/runtime/interpreter.js` | Walks the tree bar by bar within limits |
 | Indicators | `src/runtime/ta.js` | 45 studies, one state object per call site |
-| Broker | `src/backtest/broker.js` | Fills, exits, positions, report |
+| Broker | `src/backtest/broker.js` | Fills, exits, trailing stops, adds, partial closes, report ([ORDER_MODEL.md](ORDER_MODEL.md)) |
 | Charges | `src/backtest/charges.js` | NSE delivery / intraday charges per leg |
-| Optimizer | `src/optimize.js` | Many settings, many stocks |
+| Optimizer | `src/optimize.js` | Many settings, many separate stocks |
+| Portfolio | `src/portfolio.js` | Several stocks stepped date by date from one pool of cash |
 | Editor data | `src/editor.js` | Colouring, completion, help, error markers |
 | Isolation | `src/worker.browser.js`, `src/node/isolated.js` | Off the main thread / own worker thread |
 
@@ -153,6 +156,7 @@ Node 22, one core, 20 000 daily bars:
 | Weekly band with own function, tuples and `tf.*` | ~240 ms |
 | 8 indicators + strategy (final test) | well under the 3 s limit |
 | One indicator with a 5 000-bar window | about 50–450 ms |
-| Six 5 000-bar-window indicators together (worst case tried) | about 2 s (limit 3 s) |
+| Six 5 000-bar-window indicators together (worst case tried) | about 2–2.5 s (limit 3 s) |
+| Portfolio: 100 stocks × 1 000 bars, trailing stop, partial exits, pyramiding | about 0.9 s |
 
 The engine is 186 KB minified (54 KB gzip) and loads only on pages that run scripts.
